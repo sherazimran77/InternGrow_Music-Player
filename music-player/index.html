@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grove — Audio Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◎</span>
+      <span class="brand-name">Grove</span>
+      <span class="brand-tag">audio deck</span>
+    </div>
+    <div class="topbar-hint" id="statusHint">no track loaded — add tracks to begin</div>
+  </header>
+
+  <main class="deck-shell">
+
+    <!-- STAGE: rotating disc + radial visualizer -->
+    <section class="stage" aria-hidden="false">
+      <canvas id="visualizer" class="visualizer-canvas"></canvas>
+      <div class="disc" id="disc">
+        <div class="disc-groove"></div>
+        <div class="disc-groove disc-groove--2"></div>
+        <div class="disc-label" id="discLabel">GR</div>
+        <div class="disc-pin"></div>
+      </div>
+      <div class="stage-index">
+        <span id="trackIndex">00</span> / <span id="trackTotal">00</span>
+      </div>
+    </section>
+
+    <!-- DECK: metadata + transport + progress -->
+    <section class="deck">
+
+      <div class="meta-row">
+        <div class="meta">
+          <p class="meta-eyebrow" id="metaFormat">— · —</p>
+          <h1 class="meta-title" id="trackTitle">Nothing queued</h1>
+          <p class="meta-artist" id="trackArtist">Upload audio files to start the deck</p>
+        </div>
+        <div class="volume-block">
+          <button class="icon-btn" id="muteBtn" aria-label="Mute">
+            <svg id="volIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="3 9 8 9 12 5 12 19 8 15 3 15" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+            </svg>
+          </button>
+          <input type="range" id="volume" class="slider volume-slider" min="0" max="100" value="80" aria-label="Volume">
+        </div>
+      </div>
+
+      <div class="progress-row">
+        <span class="time mono" id="currentTime">0:00</span>
+        <div class="seek-track">
+          <input type="range" id="seek" class="slider seek-slider" min="0" max="1000" value="0" step="1" aria-label="Seek">
+          <div class="seek-fill" id="seekFill"></div>
+        </div>
+        <span class="time mono" id="duration">0:00</span>
+      </div>
+
+      <div class="transport">
+        <button class="icon-btn transport-btn" id="prevBtn" aria-label="Previous track">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg>
+        </button>
+
+        <button class="icon-btn transport-btn transport-btn--main" id="playBtn" aria-label="Play">
+          <svg id="playIcon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+
+        <button class="icon-btn transport-btn" id="nextBtn" aria-label="Next track">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+        </button>
+
+        <button class="icon-btn transport-btn--ghost" id="shuffleBtn" aria-label="Toggle shuffle" title="Shuffle">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>
+          </svg>
+        </button>
+        <button class="icon-btn transport-btn--ghost" id="repeatBtn" aria-label="Toggle repeat" title="Repeat">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- PLAYLIST: custom queue -->
+    <aside class="playlist-panel">
+      <div class="playlist-header">
+        <h2>Queue</h2>
+        <label class="upload-btn" for="fileInput">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add tracks
+        </label>
+        <input type="file" id="fileInput" accept="audio/*" multiple hidden>
+      </div>
+
+      <ul class="playlist" id="playlist">
+        <li class="playlist-empty" id="playlistEmpty">
+          Your queue is empty.<br>Drop MP3, WAV or OGG files here, or use “Add tracks”.
+        </li>
+      </ul>
+    </aside>
+
+  </main>
+
+  <footer class="foot-note">
+    Runs entirely in your browser · Web Audio API · nothing is uploaded anywhere
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
